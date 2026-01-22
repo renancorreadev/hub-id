@@ -1,0 +1,95 @@
+services:
+  # KYC API Backend
+  kyc-api:
+    container_name: credential-kyc-api
+    build:
+      context: ./api/kyc-api
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+      - PORT=3006
+      - SOLANA_RPC_URL=${SOLANA_RPC_URL:-https://api.devnet.solana.com}
+      - SOLANA_NETWORK=${SOLANA_NETWORK:-devnet}
+      - CREDENTIAL_PROGRAM_ID=${CREDENTIAL_PROGRAM_ID:-FaJ4XGCLeu7eZiMjBEkANko3TRhpjns3cv6R1vZK94Wt}
+      - HUB_TOKEN_PROGRAM_ID=${HUB_TOKEN_PROGRAM_ID:-FDfkSAAqk8uweJusJb8MSNRHXGRvFqokNfjw9m8ve6om}
+      - JWT_SECRET=${JWT_SECRET:-hub-token-dev-secret-jwt-key-2024}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
+      - ALLOWED_ORIGINS=https://kyc.hubweb3.com
+      - ADMIN_WALLET=${ADMIN_WALLET:-AMuiRHoJLS2zhpRtUqVJUpYi4xEGbZcmMsJpqVT9uCJw}
+      - ISSUER_PRIVATE_KEY=${ISSUER_PRIVATE_KEY}
+      - NODE_OPTIONS=--max-old-space-size=256
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    networks:
+      - credential-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Demo App Frontend
+  demo-app:
+    container_name: credential-demo
+    build:
+      context: .
+      dockerfile: examples/demo-app/Dockerfile
+      args:
+        - VITE_SOLANA_NETWORK=${SOLANA_NETWORK:-devnet}
+        - VITE_API_ENDPOINT=https://kycapi.hubweb3.com
+        - VITE_PROGRAM_ID=${CREDENTIAL_PROGRAM_ID:-FaJ4XGCLeu7eZiMjBEkANko3TRhpjns3cv6R1vZK94Wt}
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+    networks:
+      - credential-network
+    depends_on:
+      kyc-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  # HTTPS Proxy with Let's Encrypt
+  https-proxy:
+    container_name: credential-https
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx-prod.conf:/etc/nginx/nginx.conf:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    networks:
+      - credential-network
+    depends_on:
+      - demo-app
+      - kyc-api
+    restart: unless-stopped
+
+  # Certbot for SSL certificate renewal
+  certbot:
+    container_name: credential-certbot
+    image: certbot/certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    networks:
+      - credential-network
+
+networks:
+  credential-network:
+    driver: bridge

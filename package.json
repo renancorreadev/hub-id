@@ -1,0 +1,26 @@
+{
+  "name": "credential-id",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Credential ID - Decentralized Verifiable Credentials on Solana",
+  "scripts": {
+    "build": "pnpm --filter @credential-id/react build",
+    "dev": "pnpm --filter @credential-id/react dev",
+    "dev:demo": "pnpm --filter credential-id-demo dev",
+    "build:all": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "clean": "pnpm -r exec rm -rf node_modules dist",
+    "prepare": "pnpm build"
+  },
+  "keywords": [
+    "solana",
+    "credential",
+    "did",
+    "w3c",
+    "verifiable-credentials",
+    "kyc",
+    "identity"
+  ],
+  "author": "Credential ID",
+  "license": "MIT"
+}

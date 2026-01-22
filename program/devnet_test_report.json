@@ -1,0 +1,177 @@
+{
+  "timestamp": "2026-01-11T17:29:52.531Z",
+  "network": "devnet",
+  "programId": "FaJ4XGCLeu7eZiMjBEkANko3TRhpjns3cv6R1vZK94Wt",
+  "wallets": {
+    "admin": "AMuiRHoJLS2zhpRtUqVJUpYi4xEGbZcmMsJpqVT9uCJw",
+    "issuer": "HW8pSkGZhGytGTPibyUBoMyVkJn5rGAzDinenyFYe1DC",
+    "holder": "Axa1arKh9Q36ZsrSjPcF75w87EVPByuRg1aR7ngZdkBE"
+  },
+  "pdas": {
+    "network": "AL6dsJqFrNLVrXkRJWJGZd68heb3c88goouicHAyGKwV",
+    "issuer": "nenGtZfAdJh7nv92JcZJdtNavVNv9HqFYQ8DCWzjz1S",
+    "credential": "63NvHob7dcL2rXBDxdTUUfh8FdR1s6MeqY96421bTfv4"
+  },
+  "tests": [
+    {
+      "name": "1. Initialize Network",
+      "description": "Network already exists - skipped",
+      "status": "skipped",
+      "duration": 0
+    },
+    {
+      "name": "2. Register Issuer",
+      "description": "Register a new credential issuer authority",
+      "status": "passed",
+      "duration": 1517,
+      "signature": "3oYBa2cPkdRr2eNJbLt37e6qTdNYZc2cVDXyEcnfj91XR6A6dJBRjEBRweoWrmkc9R16hhvkdRsEpnNLT7UQLxVi",
+      "accountState": {
+        "authority": "HW8pSkGZhGytGTPibyUBoMyVkJn5rGAzDinenyFYe1DC",
+        "name": "Test Issuer 1768152596979",
+        "uri": "https://kyc.hubtoken.io/issuer/test",
+        "isActive": true,
+        "canIssueKyc": true,
+        "canIssueAccredited": true,
+        "credentialsIssued": "0"
+      }
+    },
+    {
+      "name": "3. Issue Credential",
+      "description": "Issue a KYC credential to the holder wallet",
+      "status": "passed",
+      "duration": 755,
+      "signature": "4CKqagucLpJBWYrZmX9mv6Ve4pVpRC6KptUcn3uuTtTc5w8NS4jm3zbuTZxoakPi7GHKytvDoAEwJvhby3tTWR1Y",
+      "accountState": {
+        "holder": "Axa1arKh9Q36ZsrSjPcF75w87EVPByuRg1aR7ngZdkBE",
+        "issuer": "HW8pSkGZhGytGTPibyUBoMyVkJn5rGAzDinenyFYe1DC",
+        "credentialType": "kycBasic",
+        "status": "active",
+        "issuedAt": "2026-01-11T17:29:58.000Z",
+        "expiresAt": "2027-01-11T17:29:58.000Z",
+        "metadataUri": "https://kyc.hubtoken.io/credentials/1768152598496"
+      }
+    },
+    {
+      "name": "4. Verify Credential",
+      "description": "Verify the active credential (simulates Transfer Hook check)",
+      "status": "passed",
+      "duration": 1069,
+      "signature": "4uCxNNXwu9NtL9tU4xQXPMirkSapBK5mM4pZasd6P8yrSBW9w9j8QToJ6iucsXjGweMmkHwMCZkBUJ5py7nAbiHj",
+      "accountState": {
+        "status": "active",
+        "lastVerifiedAt": "2026-01-11T17:29:58.000Z"
+      }
+    },
+    {
+      "name": "5. Refresh Credential",
+      "description": "Extend the credential expiration date",
+      "status": "passed",
+      "duration": 1198,
+      "signature": "5ticaaL6wYp4XPGdRNGd8Fjt45gUxUqmvCNwYtjhx1PBDSizFoT1DN7SboVwiXUsAh7qSd5y6YpJFt94sMZ67Gak",
+      "accountState": {
+        "newExpiresAt": "2028-01-11T17:30:00.000Z",
+        "lastVerifiedAt": "2026-01-11T17:30:00.000Z"
+      }
+    },
+    {
+      "name": "6. Revoke Credential",
+      "description": "Revoke the credential (issuer authority)",
+      "status": "passed",
+      "duration": 1059,
+      "signature": "FAvzh8etWYUnQCWbt6iz1iMZxN3oKwaVYvybnv73NkcY7hRFSbkigwQXoZq5cCnwwKmjJLHTqCWzd5e3zn2pDRf",
+      "accountState": {
+        "status": "revoked",
+        "revocationReason": "Test revocation - compliance check"
+      }
+    },
+    {
+      "name": "7. Verify Revoked Credential (Expected Failure)",
+      "description": "Attempt to verify a revoked credential - should return error",
+      "status": "passed",
+      "duration": 514,
+      "accountState": {
+        "errorReceived": true,
+        "errorMessage": "Credential verification correctly rejected"
+      }
+    },
+    {
+      "name": "8. Close Credential",
+      "description": "Close the revoked credential and reclaim rent",
+      "status": "passed",
+      "duration": 987,
+      "signature": "5Wn1V39rExs7adfEJEYExkWi5ES7r2qkbwg6TTi6TUdBaWFD9Se3HkQT4xfekX6RaNqry1eXUNry73XjqafFAjXB",
+      "accountState": {
+        "closed": true,
+        "rentReclaimed": true
+      }
+    },
+    {
+      "name": "9. Pause Network",
+      "description": "Pause the network (set is_active = false)",
+      "status": "passed",
+      "duration": 917,
+      "signature": "oK1SoE7ctfo4gbhijd5soP7BU7rvfp1VuQwZdeX3U7PW4wrujnmeATHnHCHWCC8Uze3Ufd9ZytusyWV3BuqV4dU",
+      "accountState": {
+        "isActive": false
+      }
+    },
+    {
+      "name": "10. Unpause Network",
+      "description": "Unpause the network (set is_active = true)",
+      "status": "passed",
+      "duration": 1135,
+      "signature": "25ML19rUPesxk2pRuCN2SL5JfsAxZoVogAajzQib4kqF2k84GsC7Kd2QopvdPd6Vaj5Yd2cANo4gwKJAQc9n67ry",
+      "accountState": {
+        "isActive": true
+      }
+    },
+    {
+      "name": "11. Deactivate Issuer",
+      "description": "Deactivate the issuer",
+      "status": "passed",
+      "duration": 1102,
+      "signature": "57Xze6mohWGq9ephrsSf5SNAgsZwi7KZ1rmHTurntJWJ3wPZGuDRntJyZewtjiP6iqWyvsB2XavQ84UuS4JpLqaC",
+      "accountState": {
+        "isActive": false
+      }
+    },
+    {
+      "name": "12. Reactivate Issuer",
+      "description": "Reactivate the issuer",
+      "status": "passed",
+      "duration": 800,
+      "signature": "2ADWa12L5c4BxKybc9tYco5uQhQ7dLkmQGen1fmo7B6N7ySzkuPSkgN97CXKnTJ2gi9v6nka8gfVXJU4fBUMKJhW",
+      "accountState": {
+        "isActive": true
+      }
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "passed": 11,
+    "failed": 0,
+    "duration": 15926
+  },
+  "recommendations": [
+    "",
+    "🔒 SECURITY RECOMMENDATIONS:",
+    "   1. Implement admin key rotation mechanism",
+    "   2. Add network pause/unpause functionality",
+    "   3. Validate issuer capability flags (can_issue_kyc, can_issue_accredited)",
+    "   4. Fix admin revocation PDA derivation bug",
+    "   5. Add credential close instruction for rent reclamation",
+    "",
+    "⚙️ OPERATIONAL RECOMMENDATIONS:",
+    "   1. Set up monitoring for CredentialIssued and CredentialRevoked events",
+    "   2. Implement off-chain indexer for credential status queries",
+    "   3. Add rate limiting for credential issuance",
+    "   4. Create admin dashboard for network management",
+    "",
+    "🚀 FEATURE RECOMMENDATIONS:",
+    "   1. Support multiple credentials per holder (modify PDA seeds)",
+    "   2. Add credential suspension/unsuspension",
+    "   3. Implement credential transfer between wallets",
+    "   4. Add batch credential operations",
+    "   5. Integrate with W3C Verifiable Credentials standard"
+  ]
+}

@@ -1,0 +1,111 @@
+services:
+  # KYC API Backend
+  kyc-api:
+    container_name: credential-kyc-api
+    build:
+      context: ./api/kyc-api
+      dockerfile: Dockerfile
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=production
+      - PORT=3006
+      - SOLANA_RPC_URL=${SOLANA_RPC_URL:-https://api.devnet.solana.com}
+      - SOLANA_NETWORK=${SOLANA_NETWORK:-devnet}
+      - CREDENTIAL_PROGRAM_ID=${CREDENTIAL_PROGRAM_ID:-FaJ4XGCLeu7eZiMjBEkANko3TRhpjns3cv6R1vZK94Wt}
+      - HUB_TOKEN_PROGRAM_ID=${HUB_TOKEN_PROGRAM_ID:-FDfkSAAqk8uweJusJb8MSNRHXGRvFqokNfjw9m8ve6om}
+      - JWT_SECRET=${JWT_SECRET:-hub-token-dev-secret-jwt-key-2024}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:8080}
+      - ADMIN_WALLET=${ADMIN_WALLET:-AMuiRHoJLS2zhpRtUqVJUpYi4xEGbZcmMsJpqVT9uCJw}
+      - ISSUER_PRIVATE_KEY=${ISSUER_PRIVATE_KEY}
+      - NODE_OPTIONS=--max-old-space-size=256
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64M,mode=1777
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - credential-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Demo App Frontend
+  demo-app:
+    container_name: credential-demo
+    build:
+      context: .
+      dockerfile: examples/demo-app/Dockerfile
+      args:
+        - VITE_SOLANA_NETWORK=${SOLANA_NETWORK:-devnet}
+        - VITE_API_ENDPOINT=${VITE_API_ENDPOINT:-http://localhost:3006}
+        - VITE_PROGRAM_ID=${CREDENTIAL_PROGRAM_ID:-FaJ4XGCLeu7eZiMjBEkANko3TRhpjns3cv6R1vZK94Wt}
+    ports:
+      - "3002:3000"
+    expose:
+      - "3000"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - credential-network
+    depends_on:
+      kyc-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  # HTTPS Proxy
+  https-proxy:
+    container_name: credential-https
+    image: nginx:alpine
+    ports:
+      - "8443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - credential-network
+    depends_on:
+      - demo-app
+    restart: unless-stopped
+
+networks:
+  credential-network:
+    driver: bridge

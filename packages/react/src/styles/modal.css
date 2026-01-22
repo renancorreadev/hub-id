@@ -1,0 +1,1726 @@
+/* =============================================================================
+   Credential ID Modal - Wide Horizontal Layout
+   ============================================================================= */
+
+/* CSS Variables */
+.cid-backdrop {
+  --cid-bg: rgba(255, 255, 255, 0.98);
+  --cid-bg-secondary: rgba(245, 247, 250, 0.95);
+  --cid-bg-tertiary: rgba(241, 245, 249, 0.9);
+  --cid-text: #0f172a;
+  --cid-text-secondary: #475569;
+  --cid-text-muted: #94a3b8;
+  --cid-border: rgba(226, 232, 240, 0.9);
+  --cid-border-light: rgba(226, 232, 240, 0.5);
+  --cid-primary: #6366f1;
+  --cid-primary-hover: #4f46e5;
+  --cid-primary-light: rgba(99, 102, 241, 0.1);
+  --cid-primary-glow: rgba(99, 102, 241, 0.25);
+  --cid-success: #10b981;
+  --cid-success-light: rgba(16, 185, 129, 0.1);
+  --cid-error: #ef4444;
+  --cid-error-light: rgba(239, 68, 68, 0.1);
+  --cid-warning: #f59e0b;
+  --cid-gradient-start: #6366f1;
+  --cid-gradient-end: #8b5cf6;
+  --cid-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.2);
+  --cid-radius: 20px;
+  --cid-radius-sm: 12px;
+  --cid-radius-xs: 8px;
+}
+
+.cid-backdrop.dark {
+  --cid-bg: rgba(15, 23, 42, 0.98);
+  --cid-bg-secondary: rgba(30, 41, 59, 0.95);
+  --cid-bg-tertiary: rgba(51, 65, 85, 0.9);
+  --cid-text: #f1f5f9;
+  --cid-text-secondary: #cbd5e1;
+  --cid-text-muted: #64748b;
+  --cid-border: rgba(51, 65, 85, 0.9);
+  --cid-border-light: rgba(51, 65, 85, 0.5);
+  --cid-primary: #818cf8;
+  --cid-primary-hover: #6366f1;
+  --cid-primary-light: rgba(129, 140, 248, 0.15);
+  --cid-primary-glow: rgba(129, 140, 248, 0.3);
+  --cid-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Backdrop */
+.cid-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 24px;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.cid-backdrop--visible {
+  opacity: 1;
+}
+
+/* Modal - Wide Horizontal */
+.cid-modal {
+  background: var(--cid-bg);
+  border: 1px solid var(--cid-border);
+  border-radius: var(--cid-radius);
+  box-shadow: var(--cid-shadow);
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.96) translateY(10px);
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+}
+
+.cid-modal--visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.cid-modal--wide {
+  width: 100%;
+  max-width: 720px;
+  min-height: 420px;
+}
+
+/* Gradient accent */
+.cid-modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--cid-gradient-start), var(--cid-gradient-end));
+}
+
+/* Close Button */
+.cid-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border-light);
+  color: var(--cid-text-muted);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--cid-radius-xs);
+  transition: all 0.15s ease;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cid-close:hover {
+  background: var(--cid-bg-tertiary);
+  color: var(--cid-text);
+}
+
+/* Layout */
+.cid-modal-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 420px;
+}
+
+/* Panels */
+.cid-panel {
+  padding: 24px;
+}
+
+.cid-panel--info {
+  background: var(--cid-bg-secondary);
+  border-right: 1px solid var(--cid-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.cid-panel--content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 40px;
+}
+
+/* Brand */
+.cid-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.cid-brand-logo {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--cid-gradient-start), var(--cid-gradient-end));
+  border-radius: var(--cid-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 4px 12px var(--cid-primary-glow);
+}
+
+.cid-brand h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cid-text);
+  letter-spacing: -0.02em;
+}
+
+.cid-brand-tagline {
+  font-size: 11px;
+  color: var(--cid-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Panel Body */
+.cid-panel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Info Cards */
+.cid-info-card {
+  background: var(--cid-bg);
+  border: 1px solid var(--cid-border-light);
+  border-radius: var(--cid-radius-sm);
+  padding: 12px;
+}
+
+.cid-info-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cid-text);
+  margin-bottom: 4px;
+}
+
+.cid-info-card-header svg {
+  color: var(--cid-primary);
+  flex-shrink: 0;
+}
+
+.cid-info-card-desc {
+  margin: 0;
+  font-size: 11px;
+  color: var(--cid-text-muted);
+  line-height: 1.4;
+}
+
+/* Wallet Info */
+.cid-wallet-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.cid-wallet-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--cid-radius-xs);
+}
+
+.cid-wallet-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cid-wallet-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cid-text);
+}
+
+.cid-wallet-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  color: var(--cid-text-muted);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.cid-wallet-address:hover {
+  color: var(--cid-primary);
+}
+
+/* DID Value */
+.cid-did-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-family: ui-monospace, monospace;
+  color: var(--cid-text-muted);
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border-light);
+  border-radius: var(--cid-radius-xs);
+  padding: 6px 8px;
+  margin-top: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.cid-did-value:hover {
+  border-color: var(--cid-primary);
+  color: var(--cid-primary);
+}
+
+/* Status Dot */
+.cid-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cid-text-muted);
+}
+
+.cid-status-dot--active {
+  background: var(--cid-success);
+  box-shadow: 0 0 8px var(--cid-success);
+}
+
+/* Network Badge */
+.cid-network-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 8px;
+  border-radius: var(--cid-radius-xs);
+  margin-top: 4px;
+}
+
+.cid-network-badge--devnet {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.cid-network-badge--mainnet-beta {
+  background: var(--cid-success-light);
+  color: var(--cid-success);
+}
+
+.cid-network-badge--localnet {
+  background: var(--cid-primary-light);
+  color: var(--cid-primary);
+}
+
+/* Vertical Steps */
+.cid-steps-vertical {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.cid-step-v {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  position: relative;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+
+.cid-step-v--current,
+.cid-step-v--completed {
+  opacity: 1;
+}
+
+.cid-step-v-indicator {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cid-radius-xs);
+  background: var(--cid-bg);
+  border: 2px solid var(--cid-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cid-text-muted);
+  transition: all 0.2s;
+  z-index: 1;
+}
+
+.cid-step-v--current .cid-step-v-indicator {
+  background: var(--cid-primary);
+  border-color: var(--cid-primary);
+  color: white;
+  box-shadow: 0 4px 12px var(--cid-primary-glow);
+}
+
+.cid-step-v--completed .cid-step-v-indicator {
+  background: var(--cid-success);
+  border-color: var(--cid-success);
+  color: white;
+}
+
+.cid-step-v-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--cid-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cid-step-v--current .cid-step-v-title,
+.cid-step-v--completed .cid-step-v-title {
+  color: var(--cid-text);
+}
+
+.cid-step-v-line {
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 20px);
+  width: calc(100% - 40px);
+  height: 2px;
+  background: var(--cid-border);
+}
+
+.cid-step-v--completed .cid-step-v-line {
+  background: var(--cid-success);
+}
+
+/* Panel Footer */
+.cid-panel-footer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cid-border-light);
+  text-align: center;
+}
+
+.cid-panel-footer p {
+  margin: 0;
+  font-size: 10px;
+  color: var(--cid-text-muted);
+}
+
+.cid-panel-footer strong {
+  color: var(--cid-text-secondary);
+}
+
+.cid-footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cid-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cid-text-muted);
+  text-decoration: none;
+  font-size: 10px;
+  transition: color 0.15s;
+}
+
+.cid-footer-links a:hover {
+  color: var(--cid-primary);
+}
+
+/* Content Center */
+.cid-content-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  gap: 8px;
+}
+
+.cid-content-center h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cid-text);
+}
+
+/* Text Muted */
+.cid-text-muted {
+  color: var(--cid-text-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Icons Large */
+.cid-icon-large {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--cid-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.cid-icon-large--dashed {
+  background: var(--cid-bg-secondary);
+  border: 2px dashed var(--cid-border);
+  color: var(--cid-text-muted);
+}
+
+.cid-icon-large--dashed svg {
+  width: 28px;
+  height: 28px;
+}
+
+.cid-icon-large--error {
+  background: var(--cid-error-light);
+  color: var(--cid-error);
+}
+
+.cid-icon-large--error svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* Success Icon */
+.cid-success-icon {
+  color: var(--cid-success);
+  margin-bottom: 8px;
+}
+
+/* Hint Box */
+.cid-hint-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cid-primary-light);
+  border: 1px solid var(--cid-border-light);
+  border-radius: var(--cid-radius-sm);
+  padding: 12px 16px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--cid-text-secondary);
+}
+
+.cid-hint-box svg {
+  color: var(--cid-primary);
+  flex-shrink: 0;
+}
+
+/* Spinner */
+.cid-spinner-container {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+}
+
+.cid-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--cid-border);
+  border-top-color: var(--cid-primary);
+  border-radius: 50%;
+  animation: cid-spin 0.8s linear infinite;
+}
+
+.cid-spinner-glow {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--cid-primary);
+  filter: blur(12px);
+  opacity: 0.2;
+}
+
+@keyframes cid-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Form */
+.cid-form-header {
+  margin-bottom: 24px;
+}
+
+.cid-form-header h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cid-text);
+}
+
+.cid-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cid-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cid-input-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cid-text);
+}
+
+.cid-input-group input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--cid-border);
+  border-radius: var(--cid-radius-sm);
+  font-size: 15px;
+  background: var(--cid-bg-secondary);
+  color: var(--cid-text);
+  transition: all 0.15s;
+  box-sizing: border-box;
+}
+
+.cid-input-group input:focus {
+  outline: none;
+  border-color: var(--cid-primary);
+  box-shadow: 0 0 0 3px var(--cid-primary-glow);
+}
+
+.cid-input-group input::placeholder {
+  color: var(--cid-text-muted);
+}
+
+.cid-input--code {
+  text-align: center;
+  font-size: 24px !important;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  font-family: ui-monospace, monospace;
+}
+
+/* Buttons */
+.cid-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--cid-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+}
+
+.cid-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cid-btn--primary {
+  background: linear-gradient(135deg, var(--cid-gradient-start), var(--cid-gradient-end));
+  color: white;
+  box-shadow: 0 4px 12px var(--cid-primary-glow);
+}
+
+.cid-btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--cid-primary-glow);
+}
+
+.cid-btn--primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.cid-btn--ghost {
+  background: transparent;
+  color: var(--cid-primary);
+  padding: 8px 12px;
+}
+
+.cid-btn--ghost:hover:not(:disabled) {
+  background: var(--cid-primary-light);
+}
+
+.cid-btn--full {
+  width: 100%;
+}
+
+.cid-btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: cid-spin 0.6s linear infinite;
+}
+
+.cid-form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Credential Details */
+.cid-credential-details {
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border);
+  border-radius: var(--cid-radius-sm);
+  padding: 4px 0;
+  margin: 16px 0 24px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.cid-credential-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--cid-border-light);
+}
+
+.cid-credential-row:last-child {
+  border-bottom: none;
+}
+
+.cid-credential-label {
+  font-size: 12px;
+  color: var(--cid-text-muted);
+}
+
+.cid-credential-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cid-text);
+}
+
+.cid-credential-value svg {
+  color: var(--cid-text-muted);
+}
+
+.cid-credential-value--copy {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  transition: color 0.15s;
+}
+
+.cid-credential-value--copy:hover {
+  color: var(--cid-primary);
+}
+
+/* Badge */
+.cid-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cid-badge--success {
+  background: var(--cid-success-light);
+  color: var(--cid-success);
+}
+
+/* Error Inline */
+.cid-error-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--cid-error-light);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--cid-radius-sm);
+  color: var(--cid-error);
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+.cid-error-inline svg {
+  flex-shrink: 0;
+}
+
+/* Animations */
+.cid-fade-in {
+  animation: cid-fade-in 0.3s ease-out forwards;
+}
+
+@keyframes cid-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 680px) {
+  .cid-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .cid-modal--wide {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: var(--cid-radius) var(--cid-radius) 0 0;
+  }
+
+  .cid-modal-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .cid-panel--info {
+    border-right: none;
+    border-bottom: 1px solid var(--cid-border);
+    padding: 20px;
+  }
+
+  .cid-panel--content {
+    padding: 24px 20px;
+    min-height: 300px;
+  }
+
+  .cid-brand {
+    margin-bottom: 16px;
+  }
+
+  .cid-steps-vertical {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .cid-panel-footer {
+    display: none;
+  }
+
+  .cid-info-card--did,
+  .cid-info-card--network {
+    display: none;
+  }
+}
+
+/* =============================================================================
+   Credential Type Selector
+   ============================================================================= */
+
+.cid-type-selector {
+  width: 100%;
+}
+
+.cid-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.cid-type-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--cid-bg-secondary);
+  border: 2px solid var(--cid-border);
+  border-radius: var(--cid-radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.cid-type-card:hover {
+  border-color: var(--cid-primary);
+  background: var(--cid-bg);
+}
+
+.cid-type-card--selected {
+  border-color: var(--cid-primary);
+  background: var(--cid-primary-light);
+  box-shadow: 0 0 0 3px var(--cid-primary-glow);
+}
+
+.cid-type-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--cid-radius-xs);
+  background: var(--cid-bg);
+  border: 1px solid var(--cid-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cid-primary);
+}
+
+.cid-type-card--selected .cid-type-card-icon {
+  background: var(--cid-primary);
+  border-color: var(--cid-primary);
+  color: white;
+}
+
+.cid-type-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.cid-type-card-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cid-text);
+}
+
+.cid-type-card-desc {
+  font-size: 11px;
+  color: var(--cid-text-muted);
+  line-height: 1.4;
+}
+
+.cid-type-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.cid-type-card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--cid-text-muted);
+}
+
+.cid-type-card-time svg {
+  width: 12px;
+  height: 12px;
+}
+
+.cid-type-card-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cid-success);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cid-type-card-check svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* =============================================================================
+   Verification Step Components
+   ============================================================================= */
+
+.cid-verification-flow {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cid-verification-step {
+  width: 100%;
+}
+
+.cid-step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cid-step-header h4 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cid-text);
+}
+
+.cid-step-header p {
+  margin: 0;
+}
+
+.cid-step-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--cid-radius-sm);
+  background: var(--cid-primary-light);
+  color: var(--cid-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cid-step-icon--success {
+  background: var(--cid-success-light);
+  color: var(--cid-success);
+}
+
+/* =============================================================================
+   Verification Progress
+   ============================================================================= */
+
+.cid-verification-progress {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cid-border-light);
+  margin-bottom: 8px;
+}
+
+.cid-progress-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  position: relative;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+
+.cid-progress-item--current,
+.cid-progress-item--completed {
+  opacity: 1;
+}
+
+.cid-progress-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cid-bg-secondary);
+  border: 2px solid var(--cid-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cid-text-muted);
+  z-index: 1;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.cid-progress-item--current .cid-progress-icon {
+  background: var(--cid-primary);
+  border-color: var(--cid-primary);
+  color: white;
+  box-shadow: 0 4px 12px var(--cid-primary-glow);
+}
+
+.cid-progress-item--completed .cid-progress-icon {
+  background: var(--cid-success);
+  border-color: var(--cid-success);
+  color: white;
+}
+
+.cid-progress-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cid-text-muted);
+  white-space: nowrap;
+}
+
+.cid-progress-item--current .cid-progress-label,
+.cid-progress-item--completed .cid-progress-label {
+  color: var(--cid-text);
+}
+
+.cid-progress-line {
+  position: absolute;
+  top: 50%;
+  left: calc(32px + 8px + 100px);
+  right: 0;
+  height: 2px;
+  background: var(--cid-border);
+  transform: translateY(-50%);
+}
+
+.cid-progress-item--completed .cid-progress-line {
+  background: var(--cid-success);
+}
+
+/* =============================================================================
+   Upload Area
+   ============================================================================= */
+
+.cid-upload-area {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.cid-upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.cid-upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 24px;
+  background: var(--cid-bg-secondary);
+  border: 2px dashed var(--cid-border);
+  border-radius: var(--cid-radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.cid-upload-label:hover {
+  border-color: var(--cid-primary);
+  background: var(--cid-primary-light);
+}
+
+.cid-upload-label svg {
+  width: 32px;
+  height: 32px;
+  color: var(--cid-text-muted);
+}
+
+.cid-upload-label span {
+  font-size: 13px;
+  color: var(--cid-text);
+  font-weight: 500;
+}
+
+.cid-upload-hint {
+  font-size: 11px !important;
+  color: var(--cid-text-muted) !important;
+  font-weight: 400 !important;
+}
+
+.cid-upload-filename {
+  font-weight: 600 !important;
+  color: var(--cid-primary) !important;
+}
+
+.cid-upload-size {
+  font-size: 11px !important;
+  color: var(--cid-text-muted) !important;
+}
+
+/* Document Types */
+.cid-document-types {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.cid-document-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--cid-text-muted);
+  padding: 6px 12px;
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border-light);
+  border-radius: var(--cid-radius-xs);
+}
+
+.cid-document-type svg {
+  width: 14px;
+  height: 14px;
+  color: var(--cid-primary);
+}
+
+/* =============================================================================
+   Facial Recognition
+   ============================================================================= */
+
+.cid-facial-preview {
+  width: 100%;
+  height: 200px;
+  background: var(--cid-bg-secondary);
+  border: 2px solid var(--cid-border);
+  border-radius: var(--cid-radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cid-facial-idle,
+.cid-facial-capturing,
+.cid-facial-processing,
+.cid-facial-completed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.cid-facial-idle p,
+.cid-facial-capturing p,
+.cid-facial-processing p,
+.cid-facial-completed p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cid-text-muted);
+}
+
+.cid-facial-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--cid-bg);
+  border: 2px dashed var(--cid-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cid-text-muted);
+}
+
+.cid-facial-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.cid-facial-icon--success {
+  background: var(--cid-success-light);
+  border: 2px solid var(--cid-success);
+  color: var(--cid-success);
+}
+
+.cid-facial-scanner {
+  width: 120px;
+  height: 120px;
+  border: 3px solid var(--cid-primary);
+  border-radius: 50%;
+  position: relative;
+  animation: cid-pulse 1.5s ease-in-out infinite;
+}
+
+.cid-facial-scanner::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 2px solid var(--cid-primary);
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: cid-pulse-outer 1.5s ease-in-out infinite;
+}
+
+@keyframes cid-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+@keyframes cid-pulse-outer {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.1); opacity: 0.1; }
+}
+
+.cid-facial-instructions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.cid-facial-instructions span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--cid-text-muted);
+}
+
+.cid-facial-instructions svg {
+  width: 14px;
+  height: 14px;
+  color: var(--cid-success);
+}
+
+/* =============================================================================
+   Utility Components
+   ============================================================================= */
+
+.cid-error-text {
+  color: var(--cid-error);
+  font-size: 13px;
+  padding: 8px 12px;
+  background: var(--cid-error-light);
+  border-radius: var(--cid-radius-xs);
+  margin-top: -8px;
+}
+
+.cid-success-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--cid-success-light);
+  color: var(--cid-success);
+  border-radius: var(--cid-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  width: 100%;
+}
+
+.cid-success-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cid-change-btn {
+  margin-left: auto;
+  padding: 4px 10px;
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border);
+  border-radius: var(--cid-radius-xs);
+  font-size: 11px;
+  color: var(--cid-text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.cid-change-btn:hover {
+  color: var(--cid-primary);
+  border-color: var(--cid-primary);
+}
+
+.cid-info-card--selected {
+  border-color: var(--cid-primary);
+  background: var(--cid-primary-light);
+}
+
+/* =============================================================================
+   Responsive Adjustments for New Components
+   ============================================================================= */
+
+@media (max-width: 680px) {
+  .cid-type-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cid-verification-progress {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .cid-progress-line {
+    display: none;
+  }
+
+  .cid-progress-item {
+    width: 100%;
+  }
+
+  .cid-facial-preview {
+    height: 160px;
+  }
+
+  .cid-facial-instructions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cid-document-types {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cid-document-type {
+    justify-content: center;
+  }
+}
+
+/* =============================================================================
+   Reduced Motion
+   ============================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .cid-spinner,
+  .cid-btn-spinner {
+    animation: none;
+  }
+
+  .cid-backdrop,
+  .cid-modal {
+    transition: none;
+  }
+
+  .cid-fade-in {
+    animation: none;
+  }
+
+  .cid-facial-scanner,
+  .cid-facial-scanner::before {
+    animation: none;
+  }
+}
+
+/* =============================================================================
+   View Credential Mode (Enhanced Modal View)
+   ============================================================================= */
+
+.cid-view-credential {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cid-view-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cid-border-light);
+}
+
+.cid-view-icon {
+  color: var(--cid-success);
+  flex-shrink: 0;
+}
+
+.cid-view-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cid-view-title h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cid-text);
+}
+
+/* View Tabs */
+.cid-view-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--cid-border-light);
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+
+.cid-view-tab {
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cid-text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.cid-view-tab:hover {
+  color: var(--cid-text);
+}
+
+.cid-view-tab--active {
+  color: var(--cid-primary);
+  border-bottom-color: var(--cid-primary);
+}
+
+/* View Content */
+.cid-view-content {
+  flex: 1;
+  min-height: 180px;
+}
+
+.cid-view-overview,
+.cid-view-onchain,
+.cid-view-vc {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Credential Details Rows */
+.cid-credential-details {
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border);
+  border-radius: var(--cid-radius-sm);
+  padding: 4px 0;
+  margin: 16px 0 24px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.cid-credential-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--cid-border-light);
+}
+
+.cid-credential-row:last-child {
+  border-bottom: none;
+}
+
+.cid-credential-label {
+  font-size: 12px;
+  color: var(--cid-text-muted);
+}
+
+.cid-credential-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cid-text);
+}
+
+.cid-credential-value svg {
+  color: var(--cid-text-muted);
+  width: 14px;
+  height: 14px;
+}
+
+.cid-credential-value--copy {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  transition: color 0.15s;
+}
+
+.cid-credential-value--copy:hover {
+  color: var(--cid-primary);
+}
+
+.cid-credential-value--proof {
+  padding: 3px 8px;
+  background: var(--cid-success-light);
+  color: var(--cid-success);
+  border-radius: var(--cid-radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Timestamps */
+.cid-view-timestamps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cid-timestamp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border-light);
+  border-radius: var(--cid-radius-xs);
+}
+
+.cid-timestamp-item span {
+  font-size: 10px;
+  color: var(--cid-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cid-timestamp-item code {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cid-text);
+  font-family: ui-monospace, monospace;
+}
+
+/* VC Types */
+.cid-vc-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cid-vc-type-tag {
+  display: inline-flex;
+  padding: 3px 8px;
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border-light);
+  border-radius: var(--cid-radius-xs);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--cid-text-secondary);
+}
+
+/* VC JSON Box */
+.cid-vc-json-box {
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border);
+  border-radius: var(--cid-radius-sm);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.cid-vc-json-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--cid-bg);
+  border-bottom: 1px solid var(--cid-border-light);
+}
+
+.cid-vc-json-header span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cid-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cid-vc-copy-btn {
+  padding: 4px 10px;
+  background: var(--cid-bg-secondary);
+  border: 1px solid var(--cid-border);
+  border-radius: var(--cid-radius-xs);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--cid-text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.cid-vc-copy-btn:hover {
+  color: var(--cid-primary);
+  border-color: var(--cid-primary);
+}
+
+.cid-vc-json-box pre {
+  margin: 0;
+  padding: 12px;
+  font-size: 10px;
+  font-family: ui-monospace, monospace;
+  color: var(--cid-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+/* VC Empty */
+.cid-vc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--cid-text-muted);
+}
+
+.cid-vc-empty svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+.cid-vc-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* View Actions */
+.cid-view-actions {
+  display: flex;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cid-border-light);
+}
+
+.cid-view-actions .cid-btn {
+  flex: 1;
+}
+
+/* Badge Variants */
+.cid-badge--warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+}
+
+.cid-badge--error {
+  background: var(--cid-error-light);
+  color: var(--cid-error);
+}
+
+/* Responsive for View Mode */
+@media (max-width: 680px) {
+  .cid-view-timestamps {
+    grid-template-columns: 1fr;
+  }
+
+  .cid-view-actions {
+    flex-direction: column;
+  }
+
+  .cid-view-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cid-view-tab {
+    white-space: nowrap;
+  }
+}

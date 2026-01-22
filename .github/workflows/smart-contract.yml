@@ -1,0 +1,124 @@
+# Credential Program CI/CD - Build e Deploy na Devnet
+name: Smart Contract
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'program/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'program/**'
+
+env:
+  SOLANA_VERSION: '1.18.17'
+  ANCHOR_VERSION: '0.30.1'
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Solana
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/solana
+            ~/.local/share/solana
+          key: solana-${{ env.SOLANA_VERSION }}
+
+      - name: Cache Anchor
+        uses: actions/cache@v4
+        with:
+          path: ~/.avm
+          key: anchor-${{ env.ANCHOR_VERSION }}
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            program/target
+          key: cargo-${{ hashFiles('program/Cargo.lock') }}
+
+      - name: Install Solana
+        run: |
+          sh -c "$(curl -sSfL https://release.solana.com/v${{ env.SOLANA_VERSION }}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+
+      - name: Install Anchor
+        run: |
+          cargo install --git https://github.com/coral-xyz/anchor avm --locked --force || true
+          avm install ${{ env.ANCHOR_VERSION }}
+          avm use ${{ env.ANCHOR_VERSION }}
+          echo "$HOME/.avm/bin" >> $GITHUB_PATH
+
+      - name: Build Program
+        working-directory: program
+        run: anchor build
+
+      - name: Run Tests
+        working-directory: program
+        run: anchor test
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: credential-program-so
+          path: program/target/deploy/*.so
+
+  deploy-devnet:
+    name: Deploy to Devnet
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Solana
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/solana
+            ~/.local/share/solana
+          key: solana-${{ env.SOLANA_VERSION }}
+
+      - name: Cache Anchor
+        uses: actions/cache@v4
+        with:
+          path: ~/.avm
+          key: anchor-${{ env.ANCHOR_VERSION }}
+
+      - name: Install Solana
+        run: |
+          sh -c "$(curl -sSfL https://release.solana.com/v${{ env.SOLANA_VERSION }}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+
+      - name: Install Anchor
+        run: |
+          cargo install --git https://github.com/coral-xyz/anchor avm --locked --force || true
+          avm install ${{ env.ANCHOR_VERSION }}
+          avm use ${{ env.ANCHOR_VERSION }}
+          echo "$HOME/.avm/bin" >> $GITHUB_PATH
+
+      - name: Setup Deployer Keypair
+        run: |
+          echo "${{ secrets.DEPLOYER_KEYPAIR }}" > ~/.config/solana/id.json
+          solana config set --url devnet
+          solana config set --keypair ~/.config/solana/id.json
+
+      - name: Build Program
+        working-directory: program
+        run: anchor build
+
+      - name: Deploy to Devnet
+        working-directory: program
+        run: |
+          anchor deploy --provider.cluster devnet
+          echo "✅ Deployed to Devnet!"
+          solana program show FaJ4XGCLeu7eZiMjBEkANko3TRhpjns3cv6R1vZK94Wt
